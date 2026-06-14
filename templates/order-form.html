@@ -1,0 +1,90 @@
+<div class="panel">
+  <section class="panel__section grid grid--2-1">
+    <aside class="card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Preview Paket</p>
+          <h3>Informasi Isi Paket</h3>
+        </div>
+      </div>
+
+      <div v-if="selectedPaket">
+        <p><strong>Kode Paket:</strong> {{ selectedPaket.kode }}</p>
+        <p><strong>Nama Paket:</strong> {{ selectedPaket.nama }}</p>
+        <p><strong>Harga Paket:</strong> {{ selectedPaket.harga | currency }}</p>
+
+        <div class="divider"></div>
+
+        <h4>Isi Bahan Ajar</h4>
+        <ul class="plain-list">
+          <li v-for="kode in selectedPaket.isi" :key="kode">{{ kode }}</li>
+        </ul>
+      </div>
+
+      <div v-else class="empty-state">
+        <p>Pilih paket bahan ajar untuk melihat kode paket, nama paket, dan isi paket.</p>
+      </div>
+    </aside>
+
+    <form class="card" @submit.prevent="submitOrder">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Pemesanan</p>
+          <h2>Buat Delivery Order Baru</h2>
+        </div>
+      </div>
+
+      <div v-if="errors.length" class="alert alert--danger">
+        <p v-for="error in errors" :key="error">{{ error }}</p>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Nomor DO</span>
+          <input :value="form.doNumber" type="text" readonly>
+        </label>
+        <label class="field">
+          <span>NIM</span>
+          <input v-model="form.nim" type="text" inputmode="numeric" placeholder="Masukkan NIM">
+        </label>
+        <label class="field">
+          <span>Nama</span>
+          <input v-model="form.nama" type="text" placeholder="Masukkan nama penerima">
+        </label>
+        <label class="field">
+          <span>Ekspedisi</span>
+          <select v-model="form.ekspedisi">
+            <option value="">Pilih ekspedisi</option>
+            <option v-for="item in ekspedisiList" :key="item.kode" :value="'JNE ' + item.nama">
+              {{ item.kode }} - JNE {{ item.nama }}
+            </option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Paket Bahan Ajar</span>
+          <select v-model="form.paketKode">
+            <option value="">Pilih paket</option>
+            <option v-for="paket in paketList" :key="paket.kode" :value="paket.kode">
+              {{ paket.kode }} - {{ paket.nama }}
+            </option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Tanggal Kirim</span>
+          <input v-model="form.tanggalKirim" type="date">
+        </label>
+      </div>
+
+      <div class="summary-box">
+        <p><strong>Tanggal Format Tugas:</strong> {{ formattedTanggalKirim | tanggalIndonesia }}</p>
+        <p><strong>Total Harga:</strong> {{ form.total | currency }}</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Simpan Delivery Order (Enter)</button>
+        <button type="button" class="btn btn--ghost" @click="resetForm">Reset Form</button>
+      </div>
+    </form>
+
+  </section>
+</div>

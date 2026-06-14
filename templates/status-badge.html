@@ -1,0 +1,6 @@
+<span :class="badgeClass">
+  <span class="status__icon">{{ badgeIcon }}</span>
+  <span v-if="qty === 0">Kosong</span>
+  <span v-else-if="qty < safety">Menipis</span>
+  <span v-else>Aman</span>
+</span>

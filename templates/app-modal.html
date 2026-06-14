@@ -1,0 +1,19 @@
+<div v-if="isOpen" class="modal-backdrop" @click.self="close">
+  <div class="modal-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Modal</p>
+        <h3>{{ title }}</h3>
+      </div>
+    </div>
+
+    <div class="modal-content">
+      <slot></slot>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn--danger" @click="confirm">{{ confirmText }}</button>
+      <button type="button" class="btn btn--ghost" @click="close">{{ cancelText }}</button>
+    </div>
+  </div>
+</div>

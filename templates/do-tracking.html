@@ -1,0 +1,123 @@
+<div class="panel">
+  <section class="panel__section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Tracking DO</p>
+        <h2>Pelacakan Delivery Order</h2>
+      </div>
+    </div>
+
+    <form class="search-bar" @submit.prevent="submitSearch">
+      <label class="field field--grow">
+        <span>Cari Nomor DO atau NIM</span>
+        <input
+          v-model="searchKeyword"
+          type="text"
+          placeholder="Ketik DO atau NIM, lalu tekan Enter"
+          @keydown.esc.prevent="clearSearch"
+        >
+      </label>
+      <button type="submit" class="btn btn--primary">Cari (Enter)</button>
+      <button type="button" class="btn btn--ghost" @click="clearSearch">Reset (Esc)</button>
+    </form>
+  </section>
+
+  <section class="panel__section grid grid--2-1">
+    <aside class="card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Hasil Pencarian</p>
+          <h3>Daftar Delivery Order</h3>
+        </div>
+      </div>
+
+      <div v-if="filteredItems.length" class="tracking-list">
+        <button
+          v-for="(item, index) in filteredItems"
+          :key="item.doNumber + '-' + index"
+          type="button"
+          class="tracking-item"
+          :class="{ 'is-active': selectedDoNumber === item.doNumber }"
+          @click="selectItem(item.doNumber)"
+        >
+          <strong>{{ item.doNumber }}</strong>
+          <span>{{ item.nama }}</span>
+          <small>{{ item.nim }}</small>
+        </button>
+      </div>
+
+      <div v-else class="empty-state">
+        <p>Data delivery order tidak ditemukan.</p>
+      </div>
+    </aside>
+
+    <article class="card">
+      <div v-if="activeItem">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Detail DO</p>
+            <h3>{{ activeItem.doNumber }}</h3>
+          </div>
+          <status-badge :qty="activeItem.perjalanan.length" :safety="1"></status-badge>
+        </div>
+
+        <div class="detail-grid">
+          <p><strong>NIM:</strong> {{ activeItem.nim }}</p>
+          <p><strong>Nama:</strong> {{ activeItem.nama }}</p>
+          <p><strong>Status:</strong> {{ activeItem.status }}</p>
+          <p><strong>Ekspedisi:</strong> {{ activeItem.ekspedisi }}</p>
+          <p><strong>Tanggal Kirim:</strong> {{ activeItem.tanggalKirim | tanggalIndonesia }}</p>
+          <p><strong>Total Harga:</strong> {{ activeItem.total | currency }}</p>
+          <p><strong>Paket:</strong> {{ activeItem.paket }}</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <form class="progress-form" @submit.prevent="addProgress">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Update Progress</p>
+              <h3>Tambah Perjalanan Pengiriman</h3>
+            </div>
+          </div>
+
+          <div class="form-grid form-grid--1">
+            <label class="field">
+              <span>Status Pengiriman</span>
+              <select v-model="progressForm.status">
+                <option value="Diproses">Diproses</option>
+                <option value="Dalam Perjalanan">Dalam Perjalanan</option>
+                <option value="Terkirim">Terkirim</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Keterangan Progress</span>
+              <textarea
+                v-model="progressForm.keterangan"
+                rows="3"
+                placeholder="Contoh: Paket diterima di gudang transit."
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">Tambah Progress</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="timeline">
+          <article v-for="(perjalanan, index) in activeItem.perjalanan" :key="perjalanan.waktu + '-' + index" class="timeline__item">
+            <strong>{{ perjalanan.waktu }}</strong>
+            <p v-text="perjalanan.keterangan"></p>
+          </article>
+        </div>
+      </div>
+
+      <div v-else class="empty-state">
+        <p>Pilih salah satu delivery order untuk melihat detail tracking.</p>
+      </div>
+    </article>
+  </section>
+</div>

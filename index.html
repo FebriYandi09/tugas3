@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SITTA Bahan Ajar UT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="hero">
+      <div class="hero__brand">
+        <img class="hero__logo" src="./assets/img/logo%20UT.png" alt="Logo Universitas Terbuka">
+        <div>
+          <h1>Sistem Pemesanan Bahan Ajar SITTA</h1>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Navigasi halaman">
+        <button
+          v-for="nav in navigation"
+          :key="nav.key"
+          type="button"
+          class="tab-button"
+          :class="{ 'is-active': tab === nav.key }"
+          @click="tab = nav.key"
+        >
+          {{ nav.label }}
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section v-show="tab === 'stok'">
+        <ba-stock-table
+          :initial-items="state.stok"
+          :upbjj-list="state.upbjjList"
+          :kategori-list="state.kategoriList"
+          @request-delete="openDeleteModal"
+        ></ba-stock-table>
+      </section>
+
+      <section v-show="tab === 'tracking'">
+        <do-tracking :items="state.tracking"></do-tracking>
+      </section>
+
+      <section v-show="tab === 'order'">
+        <order-form
+          :paket-list="state.paket"
+          :ekspedisi-list="state.pengirimanList"
+          :tracking-items="state.tracking"
+          @created="handleNewDo"
+        ></order-form>
+      </section>
+    </main>
+
+    <app-modal
+      ref="modal"
+      title="Konfirmasi Hapus Data"
+      confirm-text="Ya, hapus"
+      cancel-text="Batal"
+      @confirm="confirmDelete"
+      @close="clearPendingDelete"
+    >
+      <template v-if="pendingDelete">
+        <p>Apakah Anda yakin ingin menghapus data bahan ajar berikut?</p>
+        <ul class="modal-list">
+          <li><strong>Kode:</strong> {{ pendingDelete.kode }}</li>
+          <li><strong>Judul:</strong> {{ pendingDelete.judul }}</li>
+          <li><strong>UPBJJ:</strong> {{ pendingDelete.upbjj }}</li>
+        </ul>
+      </template>
+    </app-modal>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+  <script src="./js/services/api.js"></script>
+  <script src="./js/components/status-badge.js"></script>
+  <script src="./js/components/app-modal.js"></script>
+  <script src="./js/components/stock-table.js"></script>
+  <script src="./js/components/do-tracking.js"></script>
+  <script src="./js/components/order-form.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

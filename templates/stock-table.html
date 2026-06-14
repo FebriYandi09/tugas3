@@ -1,0 +1,251 @@
+<div class="panel">
+  <section class="panel__section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Halaman Stok</p>
+        <h2>Daftar Stok Bahan Ajar</h2>
+      </div>
+      <div class="stats">
+        <article class="stat-card">
+          <span>Total Item</span>
+          <strong v-text="totalItems"></strong>
+        </article>
+        <article class="stat-card stat-card--warning">
+          <span>Perlu Reorder</span>
+          <strong>{{ reminderCount }}</strong>
+        </article>
+      </div>
+    </div>
+
+    <div class="filter-grid">
+      <label class="field">
+        <span>Filter UT-Daerah</span>
+        <select v-model="filters.upbjj">
+          <option value="">Semua UT-Daerah</option>
+          <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+        </select>
+      </label>
+
+      <label v-if="filters.upbjj" class="field">
+        <span>Filter Kategori</span>
+        <select v-model="filters.kategori">
+          <option value="">Semua Kategori</option>
+          <option v-for="kategori in kategoriOptions" :key="kategori" :value="kategori">{{ kategori }}</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Urutkan Data</span>
+        <select v-model="filters.sortBy">
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Arah Urutan</span>
+        <select v-model="filters.sortDir">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="toolbar">
+      <label class="checkbox">
+        <input v-model="filters.reminderOnly" type="checkbox">
+        <span>Tampilkan hanya stok di bawah safety stock</span>
+      </label>
+      <button type="button" class="btn btn--ghost" @click="resetFilters">Reset Filter</button>
+    </div>
+  </section>
+
+  <section class="panel__section grid grid--2">
+    <form class="card" @submit.prevent="submitCreate">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Create</p>
+          <h3>Tambah Data Bahan Ajar</h3>
+        </div>
+      </div>
+
+      <div v-if="createErrors.length" class="alert alert--danger">
+        <p v-for="error in createErrors" :key="error">{{ error }}</p>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Kode</span>
+          <input v-model="createForm.kode" type="text" placeholder="Contoh: EKMA4116">
+        </label>
+        <label class="field">
+          <span>Judul</span>
+          <input v-model="createForm.judul" type="text" placeholder="Judul mata kuliah">
+        </label>
+        <label class="field">
+          <span>Kategori</span>
+          <select v-model="createForm.kategori">
+            <option value="">Pilih kategori</option>
+            <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">{{ kategori }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>UT-Daerah</span>
+          <select v-model="createForm.upbjj">
+            <option value="">Pilih UT-Daerah</option>
+            <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Lokasi Rak</span>
+          <input v-model="createForm.lokasiRak" type="text" placeholder="Contoh: R2-B1">
+        </label>
+        <label class="field">
+          <span>Harga</span>
+          <input v-model.number="createForm.harga" type="number" min="0">
+        </label>
+        <label class="field">
+          <span>Qty</span>
+          <input v-model.number="createForm.qty" type="number" min="0">
+        </label>
+        <label class="field">
+          <span>Safety Stock</span>
+          <input v-model.number="createForm.safety" type="number" min="0">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Catatan Status</span>
+        <textarea v-model="createForm.catatanHTML" rows="3" placeholder="Bisa menggunakan HTML sederhana"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary">Simpan Data (Enter)</button>
+      </div>
+    </form>
+
+    <form class="card" @submit.prevent="submitEdit">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Update</p>
+          <h3>Perbarui Data Bahan Ajar</h3>
+        </div>
+      </div>
+
+      <div v-if="editingId === null" class="empty-state">
+        <p>Pilih salah satu data dari tabel untuk mulai mengedit.</p>
+      </div>
+
+      <template v-else>
+        <div v-if="editErrors.length" class="alert alert--danger">
+          <p v-for="error in editErrors" :key="error">{{ error }}</p>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Kode</span>
+            <input v-model="editForm.kode" type="text">
+          </label>
+          <label class="field">
+            <span>Judul</span>
+            <input v-model="editForm.judul" type="text">
+          </label>
+          <label class="field">
+            <span>Kategori</span>
+            <select v-model="editForm.kategori">
+              <option value="">Pilih kategori</option>
+              <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">{{ kategori }}</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>UT-Daerah</span>
+            <select v-model="editForm.upbjj">
+              <option value="">Pilih UT-Daerah</option>
+              <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Lokasi Rak</span>
+            <input v-model="editForm.lokasiRak" type="text">
+          </label>
+          <label class="field">
+            <span>Harga</span>
+            <input v-model.number="editForm.harga" type="number" min="0">
+          </label>
+          <label class="field">
+            <span>Qty</span>
+            <input v-model.number="editForm.qty" type="number" min="0">
+          </label>
+          <label class="field">
+            <span>Safety Stock</span>
+            <input v-model.number="editForm.safety" type="number" min="0">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Catatan Status</span>
+          <textarea v-model="editForm.catatanHTML" rows="3"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary">Update Data (Enter)</button>
+          <button type="button" class="btn btn--ghost" @click="cancelEdit">Batal</button>
+        </div>
+      </template>
+    </form>
+  </section>
+
+  <section class="panel__section">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kode / Mata Kuliah</th>
+            <th>Kategori</th>
+            <th>UT-Daerah</th>
+            <th>Lokasi Rak</th>
+            <th>Harga</th>
+            <th>Qty</th>
+            <th>Safety</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in filteredItems" :key="item.__id">
+            <td>
+              <strong>{{ item.kode }}</strong>
+              <p>{{ item.judul }}</p>
+            </td>
+            <td>{{ item.kategori }}</td>
+            <td>{{ item.upbjj }}</td>
+            <td>{{ item.lokasiRak }}</td>
+            <td>{{ item.harga | currency }}</td>
+            <td>{{ item.qty | unitBuah }}</td>
+            <td>{{ item.safety | unitBuah }}</td>
+            <td class="status-cell">
+              <div
+                class="status-hover"
+                @mouseenter="showTooltip(item.__id)"
+                @mouseleave="hideTooltip"
+              >
+                <status-badge :qty="item.qty" :safety="item.safety"></status-badge>
+                <div v-if="hoveredId === item.__id" class="tooltip-preview" v-html="item.catatanHTML"></div>
+              </div>
+            </td>
+            <td>
+              <div class="table-actions">
+                <button type="button" class="btn btn--small" @click="startEdit(item)">Edit</button>
+                <button type="button" class="btn btn--small btn--danger" @click="requestDelete(item)">Delete</button>
+              </div>
+            </td>
+          </tr>
+          <tr v-if="filteredItems.length === 0">
+            <td colspan="9" class="empty-row">Tidak ada data stok yang sesuai dengan filter saat ini.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
